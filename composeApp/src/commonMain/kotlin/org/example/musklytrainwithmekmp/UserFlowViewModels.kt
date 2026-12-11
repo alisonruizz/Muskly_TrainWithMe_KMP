@@ -33,7 +33,7 @@ data class HomeState(
     val progress: Float = 0f,
 )
 
-class HomeViewModel(private val repository: UserDataRepository? = null) {
+class HomeViewModel(private val repository: UserRepository? = null) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
@@ -123,7 +123,7 @@ class HomeViewModel(private val repository: UserDataRepository? = null) {
     companion object { private const val XP_PER_LEVEL = 500 }
 }
 
-class AppViewModel(private val repository: UserDataRepository) {
+class AppViewModel(private val repository: UserRepository) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _stage = MutableStateFlow(AppStage.Loading)
     val stage: StateFlow<AppStage> = _stage.asStateFlow()
@@ -190,7 +190,7 @@ class OnboardingViewModel {
     }
 }
 
-class RoutineSelectionViewModel(private val repository: UserDataRepository, val profile: UserProfile) {
+class RoutineSelectionViewModel(private val repository: UserRepository, val profile: UserProfile) {
     val routines = RoutineCatalog.routines
     val recommendedRoutines = listOf(RoutineCatalog.recommended(profile))
     val otherRoutines = routines.filterNot { candidate -> recommendedRoutines.any { it.id == candidate.id } }
@@ -217,7 +217,7 @@ class RoutineSelectionViewModel(private val repository: UserDataRepository, val 
     }
 }
 
-class TrainViewModel(private val repository: UserDataRepository) {
+class TrainViewModel(private val repository: UserRepository) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _routine = MutableStateFlow<ActiveRoutine?>(null)
     val routine: StateFlow<ActiveRoutine?> = _routine.asStateFlow()

@@ -19,7 +19,7 @@ data class Item(
     val isEquipped: Boolean = false
 )
 
-class ShopViewModel(repository: UserDataRepository? = null) {
+class ShopViewModel(repository: UserRepository? = null) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val _coins = MutableStateFlow(500)

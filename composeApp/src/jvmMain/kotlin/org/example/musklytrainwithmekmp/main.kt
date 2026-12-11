@@ -75,7 +75,7 @@ private fun AppNavigation() {
     if (stage != AppStage.Main) {
         when (stage) {
             AppStage.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Cargando tu perfil…")
+                Text("Loading your profile…")
             }
             AppStage.Onboarding -> OnboardingScreen(onboardingViewModel, appViewModel::onboardingCompleted)
             AppStage.RoutineSelection -> routineSelectionViewModel?.let { selectionViewModel ->

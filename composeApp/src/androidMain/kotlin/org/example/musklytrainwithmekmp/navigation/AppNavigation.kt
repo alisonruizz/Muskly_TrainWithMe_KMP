@@ -47,7 +47,7 @@ fun AppNavigation() {
     if (stage != AppStage.Main) {
         when (stage) {
             AppStage.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                androidx.compose.material3.Text("Cargando tu perfil…")
+                androidx.compose.material3.Text("Loading your profile…")
             }
             AppStage.Onboarding -> OnboardingScreen(onboardingViewModel, appViewModel::onboardingCompleted)
             AppStage.RoutineSelection -> routineSelectionViewModel?.let { selectionViewModel ->
