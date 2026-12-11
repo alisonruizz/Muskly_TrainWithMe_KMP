@@ -4,7 +4,6 @@ CREATE TABLE Exercise (
     exerciseName TEXT NOT NULL,
     series INTEGER NOT NULL,
     repetitions INTEGER NOT NULL,
-    weight REAL NOT NULL DEFAULT 0,
 
     FOREIGN KEY (routineDayId) REFERENCES RoutineDay(id)
 );

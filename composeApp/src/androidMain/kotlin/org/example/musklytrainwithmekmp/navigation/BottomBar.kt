@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -25,7 +24,7 @@ fun BottomNavigationBar(
     onTabSelected: (NavRoutes) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Íconos compatibles para Android e iOS
+    // Navigation destinations available in the app.
     val items = listOf(
         Triple(NavRoutes.Home, "Home", Icons.Default.Home),
         Triple(NavRoutes.Train, "Train", Icons.Default.Person),
@@ -47,7 +46,7 @@ fun BottomNavigationBar(
                     clip = false
                 )
                 .clip(MaterialTheme.shapes.large)
-                .background(Color.White) // Fondo único
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(vertical = 10.dp, horizontal = 20.dp)
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceAround,
@@ -57,8 +56,8 @@ fun BottomNavigationBar(
             items.forEach { (route, label, icon) ->
 
                 val isSelected = selectedTab == route
-                val selectedColor = Color(0xFF00C896)
-                val unselectedColor = Color.Gray
+                val selectedColor = MaterialTheme.colorScheme.primary
+                val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,

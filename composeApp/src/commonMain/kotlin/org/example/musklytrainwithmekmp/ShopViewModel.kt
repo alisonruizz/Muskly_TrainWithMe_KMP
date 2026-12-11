@@ -1,5 +1,10 @@
 package org.example.musklytrainwithmekmp
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -14,13 +19,20 @@ data class Item(
     val isEquipped: Boolean = false
 )
 
-class ShopViewModel {
+class ShopViewModel(repository: UserDataRepository? = null) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val _coins = MutableStateFlow(500)
     val coins: StateFlow<Int> = _coins.asStateFlow()
 
-    private val _characterName = MutableStateFlow("Musk")
+    private val _characterName = MutableStateFlow(
+        repository?.userData?.value?.perfil?.nombreMascota?.trim()?.ifBlank { "Musk" } ?: "Musk",
+    )
     val characterName: StateFlow<String> = _characterName.asStateFlow()
+
+    fun setCharacterName(name: String) {
+        _characterName.value = name.trim().ifBlank { "Musk" }
+    }
 
     private val _selectedTab = MutableStateFlow("Shop")
     val selectedTab: StateFlow<String> = _selectedTab.asStateFlow()
@@ -44,6 +56,9 @@ class ShopViewModel {
     private val _itemToBuy = MutableStateFlow<Item?>(null)
     val itemToBuy: StateFlow<Item?> = _itemToBuy.asStateFlow()
 
+    private val _purchaseMessage = MutableStateFlow<String?>(null)
+    val purchaseMessage: StateFlow<String?> = _purchaseMessage.asStateFlow()
+
     // Estado de accesorios equipados
     private val _isSunglassesEquipped = MutableStateFlow(false)
     val isSunglassesEquipped = _isSunglassesEquipped.asStateFlow()
@@ -54,12 +69,23 @@ class ShopViewModel {
     private val _isTshirtEquipped = MutableStateFlow(false)
     val isTshirtEquipped = _isTshirtEquipped.asStateFlow()
 
+    init {
+        repository?.let { store ->
+            scope.launch {
+                store.userData.collect { data ->
+                    _characterName.value = data?.perfil?.nombreMascota?.trim().orEmpty().ifBlank { "Musk" }
+                }
+            }
+        }
+    }
+
     // -------------------- FUNCIONES ---------------------
     fun selectTab(tab: String) {
         _selectedTab.value = tab
     }
 
     fun showBuyDialog(item: Item) {
+        _purchaseMessage.value = null
         _itemToBuy.value = item
     }
 
@@ -67,26 +93,30 @@ class ShopViewModel {
         _itemToBuy.value = null
     }
 
-    fun confirmPurchase(item: Item) {
-        if (_coins.value >= item.price) {
-            _coins.value -= item.price
+    fun dismissPurchaseMessage() {
+        _purchaseMessage.value = null
+    }
 
-            _shopItems.update { it.filter { it.name != item.name } }
-            _inventoryItems.update { it + item }
+    fun confirmPurchase(item: Item) {
+        val availableItem = _shopItems.value.firstOrNull { it.id == item.id }
+        when {
+            availableItem == null -> _purchaseMessage.value = "This item is no longer available."
+            _coins.value < availableItem.price -> _purchaseMessage.value = "You don't have enough coins."
+            else -> {
+                _coins.value -= availableItem.price
+                _shopItems.update { items -> items.filterNot { it.id == availableItem.id } }
+                _inventoryItems.update { items -> items + availableItem.copy(isEquipped = false) }
+            }
         }
         _itemToBuy.value = null
     }
 
     fun toggleEquip(item: Item) {
-        _inventoryItems.update { list ->
-            list.map {
-                if (it.name == item.name) {
-                    val updated = it.copy(isEquipped = !it.isEquipped)
-                    applyEquipment(updated)
-                    updated
-                } else it
-            }
+        val updatedInventory = _inventoryItems.value.map { current ->
+            if (current.id == item.id) current.copy(isEquipped = !current.isEquipped) else current
         }
+        _inventoryItems.value = updatedInventory
+        updatedInventory.forEach(::applyEquipment)
     }
 
     private fun applyEquipment(item: Item) {
